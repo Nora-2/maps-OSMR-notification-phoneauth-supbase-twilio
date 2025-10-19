@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "449397291835",
+    "project_id": "authwithphone-bcd35",
+    "storage_bucket": "authwithphone-bcd35.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:449397291835:android:4291b0e3f2989c66b5d51e",
+        "android_client_info": {
+          "package_name": "com.example.maps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXtT4XefLYqDDWLII1Q5H1-1c7lq90XcA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
