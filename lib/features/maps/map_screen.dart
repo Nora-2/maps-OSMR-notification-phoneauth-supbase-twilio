@@ -47,7 +47,7 @@ class _MapScreenState extends State<MapScreen> {
   // ignore: unused_field
   PlaceSuggestion? _selectedSearchPlace; // To hold the selected place from search
   String? travelTime; // To store the estimated travel time string
-
+  String? travelDistance;
 
   @override
   void initState() {
@@ -150,29 +150,34 @@ class _MapScreenState extends State<MapScreen> {
               data['features'][0]['geometry']['coordinates'];
           final double durationSeconds =
               data['features'][0]['properties']['summary']['duration']; // Get duration in seconds
-
+          final double distanceMeters =
+              data['features'][0]['properties']['summary']['distance'];
           setState(() {
             routePoints =
                 coords.map((coord) => LatLng(coord[1], coord[0])).toList();
             _addDestinationMarker(destination); // Add or update the destination marker
             travelTime = _formatDuration(durationSeconds); // Format and set travel time
+          travelDistance = _formatDistance(distanceMeters); 
           });
         } else {
           setState(() {
             routePoints = [];
-            travelTime = null; // Clear travel time if no route
+            travelTime = null;
+               travelDistance = null; // // Clear travel time if no route
           });
         }
       } else {
         setState(() {
           routePoints = [];
-          travelTime = null; // Clear travel time on error
+          travelTime = null; 
+             travelDistance = null; //// Clear travel time on error
         });
       }
     } catch (e) {
       setState(() {
         routePoints = [];
-        travelTime = null; // Clear travel time on error
+        travelTime = null; 
+           travelDistance = null; //// Clear travel time on error
       });
     }
   }
@@ -191,6 +196,13 @@ class _MapScreenState extends State<MapScreen> {
     }
     return durationString.trim();
   }
+  String _formatDistance(double totalMeters) {
+    if (totalMeters >= 1000) {
+      return '${(totalMeters / 1000).toStringAsFixed(1)} km';
+    } else {
+      return '${totalMeters.toStringAsFixed(0)} m';
+    }
+  }
 
   // Modified to be called from _getRoute to ensure marker is added after route calculation
   void _addDestinationMarker(LatLng point) {
@@ -202,7 +214,7 @@ class _MapScreenState extends State<MapScreen> {
           width: 80.0,
           height: 80.0,
           point: point,
-          child: const Icon(Icons.location_on, color: Colors.red, size: 40.0),
+          child: const Icon(Icons.place, color: Colors.red, size: 40.0),
         ),
       );
     });
@@ -265,12 +277,13 @@ class _MapScreenState extends State<MapScreen> {
 
     return FloatingSearchBar(
       controller: searchBarController,
+      backgroundColor: Colors.white,
       elevation: 6,
       hintStyle: const TextStyle(fontSize: 18),
       queryStyle: const TextStyle(fontSize: 18),
       hint: 'Search for a place...',
       border: const BorderSide(style: BorderStyle.none),
-      margins: const EdgeInsets.fromLTRB(20, 40, 20, 0),
+      margins: const EdgeInsets.fromLTRB(20, 70, 20, 0),
       padding: const EdgeInsets.fromLTRB(2, 0, 2, 0),
       height: 52,
       iconColor: Colors.blue, // Reusing MyColors.blue indirectly
@@ -368,10 +381,13 @@ class _MapScreenState extends State<MapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-      
+        elevation: 0,
+      backgroundColor: Colors.transparent,
       ),
       body: Stack(
+            fit: StackFit.expand,
         children: [
           currentLocation == null
               ? const Center(child: CircularProgressIndicator())
@@ -416,24 +432,45 @@ class _MapScreenState extends State<MapScreen> {
                 ),
           _buildFloatingSearchBar(), // Add the search bar to the Stack
 
-          if (travelTime != null) // Only show if travel time is available
+          if (travelTime != null|| travelDistance != null) // Only show if travel time is available
             Positioned(
               bottom: 16.0,
               left: 16.0,
               right: 16.0,
               child: Card(
                 elevation: 4,
-                color: Colors.white.withOpacity(0.9),
+                color: Colors.white,
                 child: Padding(
                   padding: const EdgeInsets.all(12.0),
-                  child: Text(
-                    'Estimated Travel Time: $travelTime',
-                    style: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.blue,
-                    ),
-                    textAlign: TextAlign.center,
+                  child:Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (travelTime != null)
+                        Row(
+                          children: [
+                            Icon(Icons.access_time, color: Colors.blue),
+                            SizedBox(width: 8),
+                            Text(
+                              'Travel Time: $travelTime',
+                              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                      if (travelDistance != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8.0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.directions, color: Colors.green),
+                              SizedBox(width: 8),
+                              Text(
+                                'Travel Distance: $travelDistance',
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ),
@@ -441,6 +478,9 @@ class _MapScreenState extends State<MapScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton(
+        focusColor: Colors.white,
+        splashColor: Colors.white,
+        backgroundColor: Colors.white,
         onPressed: () {
           if (currentLocation != null) {
             mapController.move(
@@ -449,7 +489,7 @@ class _MapScreenState extends State<MapScreen> {
             );
           }
         },
-        child: const Icon(Icons.my_location_rounded),
+        child: const Icon(Icons.place,color: Colors.blue,size: 30,),
       ),
     );
   }
